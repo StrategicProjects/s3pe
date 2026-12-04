@@ -28,6 +28,10 @@ authors:
     given-names: "Júlia"
     email: juliabarreto@gd.seplag.pe.gov.br
     orcid: "https://orcid.org/0009-0004-2851-7770"
+  - family-names: Nunes Braz de Oliveira
+    given-names: "Hortênsia"
+    email: hortensia.nunes@condepefidem.pe.gov.br
+    orcid: "https://orcid.org/0009-0002-3638-7211"
 repository-code: "https://github.com/StrategicProjects/s3pe"
 url: "https://strategicprojects.github.io/s3pe/"
 license: MIT
