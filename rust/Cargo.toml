@@ -8,6 +8,7 @@ authors = [
     "Carlos Amorim <carlos.agaf@ufpe.br>",
     "Diogo Bezerra <diogo.bezerra@ufpe.br>",
     "Júlia Nascimento Barreto <juliabarreto@gd.seplag.pe.gov.br>",
+    "Hortênsia Nunes Braz de Oliveira <hortensia.nunes@condepefidem.pe.gov.br>",
 ]
 edition = "2021"
 rust-version = "1.85"

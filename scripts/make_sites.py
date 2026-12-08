@@ -384,7 +384,7 @@ def page(key, e):
 
 <footer>
   <div class="wrap foot-inner">
-    <div>s3pe · MIT · André Leite, Marcos Wasiliew, Hugo Vasconcelos, Carlos Amorim, Diogo Bezerra, Júlia Nascimento Barreto · Made in Pernambuco 🌵</div>
+    <div>s3pe · MIT · André Leite, Marcos Wasiliew, Hugo Vasconcelos, Carlos Amorim, Diogo Bezerra, Júlia Nascimento Barreto, Hortênsia Nunes Braz de Oliveira · Made in Pernambuco 🌵</div>
     <div class="foot-links">
       <a href="{GH}">GitHub</a>
       <a href="{GH}/blob/main/CHANGELOG.md">Changelog</a>

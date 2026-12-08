@@ -133,8 +133,8 @@ site/     landing pages (GitHub Pages)       DESIGN.md decisions shared by the f
 
 ## Authors
 
-André Leite, Marcos Wasiliew, Hugo Vasconcelos, Carlos Amorim, Diogo Bezerra
-and Júlia Nascimento Barreto. MIT license. Cite with [CITATION.cff](CITATION.cff).
+André Leite, Marcos Wasiliew, Hugo Vasconcelos, Carlos Amorim, Diogo Bezerra,
+Júlia Nascimento Barreto and Hortênsia Nunes Braz de Oliveira. MIT license. Cite with [CITATION.cff](CITATION.cff).
 
 ## Made in Pernambuco 🌵
 

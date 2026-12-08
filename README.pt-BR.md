@@ -75,8 +75,8 @@ falso local que verifica todas as assinaturas e, com `S3PE_ENDPOINT` e
 
 ## Autores
 
-André Leite, Marcos Wasiliew, Hugo Vasconcelos, Carlos Amorim, Diogo Bezerra
-e Júlia Nascimento Barreto. Licença MIT.
+André Leite, Marcos Wasiliew, Hugo Vasconcelos, Carlos Amorim, Diogo Bezerra,
+Júlia Nascimento Barreto e Hortênsia Nunes Braz de Oliveira. Licença MIT.
 
 ## Feito em Pernambuco 🌵
 
