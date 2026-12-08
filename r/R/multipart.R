@@ -3,8 +3,8 @@
 #' Put a body (raw vector or `s3pe_file`) under a key
 #'
 #' Below `config$multipart_threshold` a single `PUT`; above it a multipart
-#' upload in parts of `config$part_size`, sent one by one, aborted on any
-#' failure. Each part's ETag is compared with its MD5 and the final ETag
+#' upload in parts of `config$part_size`, sent `config$parallel` at a
+#' time, aborted on any failure. Each part's ETag is compared with its MD5 and the final ETag
 #' with `md5(concat(part MD5s))-N`.
 #'
 #' @param metadata Named character vector of user metadata.
@@ -73,24 +73,29 @@ multipart_upload <- function(config, bucket, key, body, size, content_type, head
   }
   withCallingHandlers(
     {
-      for (i in seq_len(n_parts)) {
-        offset <- (i - 1) * config$part_size
-        this <- min(config$part_size, size - offset)
-        part <- if (is.raw(body)) body[(offset + 1):(offset + this)] else readBin(con, "raw", this)
-        req <- s3_request(config, "PUT", bucket, key,
-                          query = list(partNumber = as.character(i), uploadId = upload_id),
-                          body = part, call = call)
-        md5 <- attr(req, "hashes")$md5
-        resp <- s3_perform(req, config, "PUT", bucket, key, call = call)
-        etag <- resp_etag(resp)
-        if (looks_like_md5(etag) && tolower(etag) != tolower(md5)) {
-          cli::cli_abort(
-            c("Part {i} of {s3_url(bucket, key)} failed the integrity check.",
-              "x" = "The server's ETag {etag} differs from the MD5 of what was sent ({md5})."),
-            class = c("s3pe_error_integrity", "s3pe_error"), call = call
-          )
+      for (batch in split(seq_len(n_parts), ceiling(seq_len(n_parts) / config$parallel))) {
+        reqs <- lapply(batch, function(i) {
+          offset <- (i - 1) * config$part_size
+          this <- min(config$part_size, size - offset)
+          part <- if (is.raw(body)) body[(offset + 1):(offset + this)] else readBin(con, "raw", this)
+          s3_request(config, "PUT", bucket, key,
+                     query = list(partNumber = as.character(i), uploadId = upload_id),
+                     body = part, call = call)
+        })
+        resps <- s3_perform_parallel(reqs, config, "PUT", bucket, key, call = call)
+        for (j in seq_along(batch)) {
+          i <- batch[j]
+          md5 <- attr(reqs[[j]], "hashes")$md5
+          etag <- resp_etag(resps[[j]])
+          if (looks_like_md5(etag) && tolower(etag) != tolower(md5)) {
+            cli::cli_abort(
+              c("Part {i} of {s3_url(bucket, key)} failed the integrity check.",
+                "x" = "The server's ETag {etag} differs from the MD5 of what was sent ({md5})."),
+              class = c("s3pe_error_integrity", "s3pe_error"), call = call
+            )
+          }
+          md5s[i] <- md5
         }
-        md5s[i] <- md5
       }
       if (!is.null(con)) {
         close(con)

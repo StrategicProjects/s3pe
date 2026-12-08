@@ -14,7 +14,8 @@ s3_config(
   timeout = NULL,
   max_tries = NULL,
   multipart_threshold = NULL,
-  part_size = NULL
+  part_size = NULL,
+  parallel = NULL
 )
 }
 \arguments{
@@ -39,6 +40,9 @@ error when a request is made, not here.}
 uploaded in parts (\code{\link[=write_s3]{write_s3()}}, \code{\link[=upload_s3]{upload_s3()}}).}
 
 \item{part_size}{Size of each part, in bytes (at least 5 MiB).}
+
+\item{parallel}{Parts of a multipart upload sent at the same time. That
+many parts are held in memory at once; \code{1} sends them one by one.}
 }
 \value{
 An object of class \code{s3pe_config}. Printing it never shows the
@@ -62,6 +66,7 @@ then from the default:
    \code{max_tries} \tab \code{s3pe.max_tries} \tab  \tab 3 \cr
    \code{multipart_threshold} \tab \code{s3pe.multipart_threshold} \tab \code{S3PE_MULTIPART_THRESHOLD} \tab 64 MiB \cr
    \code{part_size} \tab \code{s3pe.part_size} \tab \code{S3PE_PART_SIZE} \tab 16 MiB (at least 5 MiB) \cr
+   \code{parallel} \tab \code{s3pe.parallel} \tab \code{S3PE_PARALLEL} \tab 4 \cr
 }
 
 

@@ -1,5 +1,11 @@
 # s3pe 0.3.1 (development version)
 
+* Multipart uploads send their parts in parallel, four at a time by
+  default, like the other editions of s3pe: `s3_config(parallel = )`,
+  `options(s3pe.parallel)` or `S3PE_PARALLEL`; `parallel = 1` keeps the
+  one-by-one behaviour. That many parts are held in memory at once. Needs
+  'httr2' 1.1.0 or later.
+* Hortênsia Nunes Braz de Oliveira joins the authors.
 * `DESCRIPTION`: file formats are no longer single-quoted (CRAN's quoting
   rule applies to package, software and API names only).
 

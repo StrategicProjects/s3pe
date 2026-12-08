@@ -150,8 +150,10 @@ than `multipart_threshold` (default 64 MiB): `POST ?uploads`, one
 `PUT ?partNumber=n&uploadId=` per part of `part_size` (default 16 MiB, at
 least 5 MiB, at most 10 000 parts), `POST ?uploadId=` with the part ETags,
 and `DELETE ?uploadId=` (abort) on any failure so nothing is left half
-uploaded. Parts are sent `parallel` at a time (default 4; R sends them one
-by one). Each part's ETag is compared with the MD5 of the part; the final
+uploaded. Parts are sent `parallel` at a time (default 4, `S3PE_PARALLEL`;
+R sent them one by one until 0.3.0 and uses `httr2::req_perform_parallel()`
+since 0.3.1, retrying together the parts of a batch that failed
+transiently). Each part's ETag is compared with the MD5 of the part; the final
 ETag is compared with `md5(concat(part MD5s))-N`. Files are read part by
 part, never whole. Both knobs live in the client configuration
 (`S3PE_MULTIPART_THRESHOLD`, `S3PE_PART_SIZE` in bytes also work).

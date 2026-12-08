@@ -42,7 +42,8 @@ Invisibly, a one-row tibble: \code{bucket}, \code{key}, \code{size}, \code{etag}
 Streams a file to the store (two passes over the file: one to hash it,
 one to send it). The server's ETag is compared with the file's MD5.
 Files larger than the config's \code{multipart_threshold} (64 MiB by default)
-go up as a multipart upload, read part by part, aborted on any failure.
+go up as a multipart upload, read a few parts at a time, aborted on any
+failure.
 }
 \examples{
 \dontshow{if (interactive()) withAutoprint(\{ # examplesIf}

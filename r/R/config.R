@@ -16,6 +16,7 @@
 #' | `max_tries` | `s3pe.max_tries` | | 3 |
 #' | `multipart_threshold` | `s3pe.multipart_threshold` | `S3PE_MULTIPART_THRESHOLD` | 64 MiB |
 #' | `part_size` | `s3pe.part_size` | `S3PE_PART_SIZE` | 16 MiB (at least 5 MiB) |
+#' | `parallel` | `s3pe.parallel` | `S3PE_PARALLEL` | 4 |
 #'
 #' Keep credentials in `~/.Renviron` (R reads it at start-up), never in
 #' scripts. The endpoint has no default: set it once per machine
@@ -36,6 +37,8 @@
 #' @param multipart_threshold Bodies larger than this many bytes are
 #'   uploaded in parts ([write_s3()], [upload_s3()]).
 #' @param part_size Size of each part, in bytes (at least 5 MiB).
+#' @param parallel Parts of a multipart upload sent at the same time. That
+#'   many parts are held in memory at once; `1` sends them one by one.
 #' @returns An object of class `s3pe_config`. Printing it never shows the
 #'   secret key.
 #' @examplesIf interactive()
@@ -46,7 +49,8 @@
 s3_config <- function(endpoint = NULL, region = NULL, access_key = NULL,
                       secret_key = NULL, session_token = NULL, bucket = NULL,
                       timeout = NULL, max_tries = NULL,
-                      multipart_threshold = NULL, part_size = NULL) {
+                      multipart_threshold = NULL, part_size = NULL,
+                      parallel = NULL) {
   endpoint <- endpoint %||% getOption("s3pe.endpoint") %||%
     env_or_null("S3PE_ENDPOINT") %||% env_or_null("AWS_ENDPOINT_URL")
   region <- region %||% getOption("s3pe.region") %||%
@@ -63,11 +67,14 @@ s3_config <- function(endpoint = NULL, region = NULL, access_key = NULL,
     env_number("S3PE_MULTIPART_THRESHOLD") %||% MULTIPART_THRESHOLD
   part_size <- part_size %||% getOption("s3pe.part_size") %||%
     env_number("S3PE_PART_SIZE") %||% PART_SIZE
+  parallel <- parallel %||% getOption("s3pe.parallel") %||%
+    env_number("S3PE_PARALLEL") %||% PARALLEL
 
   rlang::check_number_decimal(timeout, min = 0)
   rlang::check_number_whole(max_tries, min = 1)
   rlang::check_number_decimal(multipart_threshold, min = 0)
   rlang::check_number_decimal(part_size, min = 1)
+  rlang::check_number_whole(parallel, min = 1)
   part_size <- max(as.numeric(part_size), MIN_PART_SIZE)
   parsed <- if (is.null(endpoint)) list(endpoint = NULL, host = NULL) else parse_endpoint(endpoint)
 
@@ -83,7 +90,8 @@ s3_config <- function(endpoint = NULL, region = NULL, access_key = NULL,
       timeout = as.numeric(timeout),
       max_tries = as.integer(max_tries),
       multipart_threshold = as.numeric(multipart_threshold),
-      part_size = part_size
+      part_size = part_size,
+      parallel = as.integer(parallel)
     ),
     class = "s3pe_config"
   )
@@ -106,6 +114,7 @@ env_number <- function(name) {
 MULTIPART_THRESHOLD <- 64 * 1024^2
 PART_SIZE <- 16 * 1024^2
 MIN_PART_SIZE <- 5 * 1024^2
+PARALLEL <- 4L
 MAX_PRESIGN_SECS <- 7 * 24 * 3600
 
 #' Split `scheme://host[:port]`, dropping a default port
@@ -143,7 +152,8 @@ print.s3pe_config <- function(x, ...) {
     x$endpoint %||% "<unset>", x$region, x$bucket %||% "<none>", key,
     if (is.null(x$secret_key)) "<unset>" else "<set>",
     paste(x$timeout, "s"), as.character(x$max_tries),
-    sprintf("above %s, parts of %s", format_size(x$multipart_threshold), format_size(x$part_size))
+    sprintf("above %s, parts of %s, %d at a time", format_size(x$multipart_threshold),
+            format_size(x$part_size), x$parallel)
   )), sep = "")
   invisible(x)
 }

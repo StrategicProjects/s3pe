@@ -140,6 +140,63 @@ s3_perform <- function(req, config, method, bucket, key, path = NULL,
   }
 }
 
+#' Perform several requests at once, with the retries of `s3_perform()`
+#'
+#' At most `config$parallel` requests are in flight. A request that fails
+#' transiently is sent again with the others that did, after the same
+#' 1 s, 2 s, 4 s... pause; any other failure is an error at once.
+#'
+#' @param reqs A list of signed requests (the parts of one upload).
+#' @returns The list of `httr2_response`s (2xx), in the order of `reqs`.
+#' @noRd
+s3_perform_parallel <- function(reqs, config, method, bucket, key,
+                                call = rlang::caller_env()) {
+  max_tries <- config$max_tries
+  out <- vector("list", length(reqs))
+  pending <- seq_along(reqs)
+  for (i in seq_len(max_tries)) {
+    got <- httr2::req_perform_parallel(
+      reqs[pending], on_error = "continue", progress = FALSE,
+      max_active = config$parallel
+    )
+    again <- integer()
+    why <- NULL
+    for (j in seq_along(pending)) {
+      resp <- got[[j]]
+      if (inherits(resp, "httr2_response")) {
+        status <- httr2::resp_status(resp)
+        if (status %in% TRANSIENT_STATUS && i < max_tries) {
+          again <- c(again, pending[j])
+          why <- why %||% paste0("HTTP ", status, " from ", method, " ", s3_url(bucket, key))
+        } else {
+          out[[pending[j]]] <- check_response(resp, method, bucket, key, call = call)
+        }
+      } else if (i < max_tries) {
+        again <- c(again, pending[j])
+        why <- why %||% conditionMessage(resp)
+      } else {
+        cli::cli_abort(
+          c("Could not {method} {s3_url(bucket, key)} at {.url {config$endpoint}}.",
+            "x" = conditionMessage(resp)),
+          class = c("s3pe_error_transport", "s3pe_error"),
+          call = call
+        )
+      }
+    }
+    if (length(again) == 0) {
+      break
+    }
+    wait <- 2^(i - 1)
+    cli::cli_warn(
+      "{why}; retrying in {wait} s ({i}/{max_tries}).",
+      class = "s3pe_warning_retry"
+    )
+    Sys.sleep(wait)
+    pending <- again
+  }
+  out
+}
+
 s3_url <- function(bucket, key) {
   if (!nzchar(bucket)) "the account" else paste0("s3://", bucket, "/", key)
 }

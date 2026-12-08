@@ -150,9 +150,10 @@ Pass `format = ` when the extension does not say what you want
 ## Big files
 
 Nothing to do: bodies larger than 64 MiB go up as a multipart upload
-(16 MiB parts, one by one, aborted on any failure, every part's ETag
-checked). Both knobs live in `s3_config(multipart_threshold =, part_size =)`
-or in `S3PE_MULTIPART_THRESHOLD` and `S3PE_PART_SIZE`.
+(16 MiB parts, four at a time, aborted on any failure, every part's ETag
+checked). The knobs live in `s3_config(multipart_threshold =, part_size =,
+parallel =)` or in `S3PE_MULTIPART_THRESHOLD`, `S3PE_PART_SIZE` and
+`S3PE_PARALLEL`.
 
 ```r
 upload_s3("exports/full.parquet", "archive/full.parquet", bucket = "my-bucket")

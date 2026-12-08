@@ -132,7 +132,7 @@ buckets_s3()
 
 Bodies above 64 MiB are uploaded in parts, with every part's ETag checked
 and the whole upload aborted on failure; `s3_config(multipart_threshold =,
-part_size =)` tune it. `metadata =` stores user metadata with the object
+part_size =, parallel =)` tune it. `metadata =` stores user metadata with the object
 (`head_s3()` returns it) and `headers =` sends any extra header.
 
 ```{r}

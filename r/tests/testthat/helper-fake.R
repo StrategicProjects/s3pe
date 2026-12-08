@@ -2,7 +2,7 @@
 # signature with the package's own signer (header style, and query style
 # for pre-signed URLs), keeps objects and metadata in memory, supports
 # multipart uploads, copies, batch deletes and one-level listings, and can
-# misbehave on demand (503s, 403s, wrong ETags, a refused part).
+# misbehave on demand (503s, 403s, wrong ETags, a refused or a flaky part).
 
 FAKE_ACCESS <- "GKtest"
 FAKE_SECRET <- "secret-of-the-fake"
@@ -28,6 +28,7 @@ new_fake_s3 <- function() {
   state$requests <- character()
   state$fail_first <- 0L
   state$fail_part <- NA_integer_
+  state$flaky_parts <- 0L   # part requests still to answer with a 503
   state$next_upload <- 0L
 
   mock <- function(req) {
@@ -178,6 +179,10 @@ new_fake_s3 <- function() {
       n <- as.integer(q("partNumber"))
       uid <- q("uploadId")
       if (!is.na(state$fail_part) && state$fail_part == n) return(err(500L, "InternalError", "part refused"))
+      if (state$flaky_parts > 0) {
+        state$flaky_parts <- state$flaky_parts - 1L
+        return(err(503L, "SlowDown", "try later"))
+      }
       if (is.null(state$uploads[[uid]])) return(err(404L, "NoSuchUpload", "no such upload"))
       state$uploads[[uid]][[as.character(n)]] <- body
       return(respond(200L, list(etag = sprintf("\"%s\"", md5_hex(body)))))

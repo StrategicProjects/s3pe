@@ -37,7 +37,7 @@ Depends:
     R (>= 4.1)
 Imports:
     cli,
-    httr2 (>= 1.0.0),
+    httr2 (>= 1.1.0),
     jsonlite,
     openssl,
     readr,

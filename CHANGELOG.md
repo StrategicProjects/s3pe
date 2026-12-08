@@ -5,6 +5,10 @@ one version and this file.
 
 ## 0.3.1 — unreleased
 
+- R: multipart uploads send their parts in parallel (`parallel`, default 4;
+  `s3_config(parallel = )`, `options(s3pe.parallel)`, `S3PE_PARALLEL`), as
+  the Rust, Python and Go editions already did. Needs httr2 >= 1.1.0.
+- Hortênsia Nunes Braz de Oliveira joins the authors.
 - R: `DESCRIPTION` follows CRAN's quoting rule — single quotes only around
   package, software and API names ('AWS S3', 'MinIO', …), none around file
   formats (CSV, JSON, Parquet, RDS, GeoJSON). Asked by the CRAN reviewer on

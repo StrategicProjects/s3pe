@@ -41,6 +41,37 @@ test_that("large bodies go up in parts, from memory and from a file", {
   expect_true(any(grepl("^DELETE .*uploadId", fake$state$requests)))
 })
 
+test_that("parts go up `parallel` at a time and transient failures are retried", {
+  fake <- local_fake_s3()
+  big <- as.raw((0:(21 * MiB + 6)) %% 251)
+  for (n in c(1L, 2L, 8L)) {
+    cfg <- fake_config(multipart_threshold = 1 * MiB, part_size = 5 * MiB, parallel = n)
+    key <- sprintf("big/par-%d.bin", n)
+    out <- write_s3(big, key, config = cfg)
+    expect_match(out$etag, "-5$")
+    expect_identical(fake$state$objects[[paste0("test/", key)]]$data, big)
+  }
+  expect_equal(sum(grepl("partNumber", fake$state$requests)), 15)
+
+  # two parts answer 503 once: only those are sent again, and the object is whole
+  cfg <- fake_config(multipart_threshold = 1 * MiB, part_size = 5 * MiB, parallel = 3, max_tries = 2)
+  before <- sum(grepl("partNumber", fake$state$requests))
+  fake$state$flaky_parts <- 2L
+  expect_warning(out <- write_s3(big, "big/flaky-parts.bin", config = cfg), class = "s3pe_warning_retry")
+  expect_identical(fake$state$objects[["test/big/flaky-parts.bin"]]$data, big)
+  expect_equal(sum(grepl("partNumber", fake$state$requests)) - before, 7)
+
+  # out of tries: the upload is aborted
+  fake$state$flaky_parts <- 50L
+  expect_warning(
+    expect_error(suppressWarnings(write_s3(big, "big/never.bin", config = cfg), classes = "s3pe_warning_retry"),
+                 class = "s3pe_error_http"),
+    class = "s3pe_warning_abort"
+  )
+  expect_length(fake$state$uploads, 0)
+  expect_null(fake$state$objects[["test/big/never.bin"]])
+})
+
 test_that("metadata and headers travel with a plain PUT", {
   fake <- local_fake_s3()
   cfg <- fake_config()

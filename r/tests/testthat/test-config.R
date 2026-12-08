@@ -137,3 +137,15 @@ test_that("use_bucket() and use_endpoint() set and clear session options", {
   expect_null(s3_config()$endpoint)
   expect_error(use_endpoint("s3.example.org"), class = "s3pe_error_config")
 })
+
+test_that("parallel comes from the argument, the option or the environment", {
+  withr::local_envvar(S3PE_PARALLEL = NA)
+  expect_equal(s3_config()$parallel, 4L)
+  withr::local_envvar(S3PE_PARALLEL = "2")
+  expect_equal(s3_config()$parallel, 2L)
+  withr::local_options(s3pe.parallel = 6)
+  expect_equal(s3_config()$parallel, 6L)
+  expect_equal(s3_config(parallel = 1)$parallel, 1L)
+  expect_error(s3_config(parallel = 0))
+  expect_match(paste(capture.output(print(s3_config(parallel = 3))), collapse = "\n"), "3 at a time")
+})
