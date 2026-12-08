@@ -1,4 +1,4 @@
-# s3pe 0.3.1 (development version)
+# s3pe 0.3.1
 
 * Multipart uploads send their parts in parallel, four at a time by
   default, like the other editions of s3pe: `s3_config(parallel = )`,

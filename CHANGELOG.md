@@ -3,7 +3,7 @@
 All four editions (Rust crate, Python package, R package, Go module) share
 one version and this file.
 
-## 0.3.1 — unreleased
+## 0.3.1 — 2026-12-08
 
 - R: multipart uploads send their parts in parallel (`parallel`, default 4;
   `s3_config(parallel = )`, `options(s3pe.parallel)`, `S3PE_PARALLEL`), as
